@@ -79,3 +79,21 @@
   `mise.toml`.
 - Интерфейс и документация — на русском (`lang="ru"` в `index.html`, `README.md`,
   этот файл). Идентификаторы и код — на английском.
+
+## Agent skills
+
+### Issue tracker
+
+Задачи ведутся в GitHub Issues репозитория
+`novikov83/ai-for-developers-project-386` через `gh`.
+См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Стандартные метки: `needs-triage`, `needs-info`, `ready-for-agent`,
+`ready-for-human`, `wontfix`. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: один `GLOSSARY.md` и `docs/adr/` в корне репозитория.
+См. `docs/agents/domain.md`.
