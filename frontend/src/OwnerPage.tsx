@@ -13,7 +13,7 @@ import {
   Textarea,
   Title,
 } from "@mantine/core";
-import { apiRequest, errorMessage } from "./api";
+import { apiRequest, ApiRequestError, errorMessage } from "./api";
 import type { MeetingType } from "./MeetingTypes";
 
 type Settings = { displayName: string };
@@ -24,7 +24,13 @@ type MeetingTypeForm = {
   duration: number | string;
 };
 
+type TypeConflict = { typeId: string; message: string };
+
 const emptyForm: MeetingTypeForm = { name: "", description: "", duration: 30 };
+
+function isConflict(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 409;
+}
 
 export function OwnerPage() {
   return (
@@ -107,6 +113,7 @@ function MeetingTypesSection() {
   const [types, setTypes] = useState<MeetingType[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [typeConflict, setTypeConflict] = useState<TypeConflict | null>(null);
   const [editing, setEditing] = useState<MeetingType | null>(null);
   const [form, setForm] = useState<MeetingTypeForm>(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
@@ -136,6 +143,7 @@ function MeetingTypesSection() {
 
   const remove = async (type: MeetingType) => {
     setActionError(null);
+    setTypeConflict(null);
     try {
       await apiRequest("DELETE", `/owner/meeting-types/${type.id}`);
       if (editing?.id === type.id) {
@@ -143,7 +151,11 @@ function MeetingTypesSection() {
       }
       reload();
     } catch (caught) {
-      setActionError(errorMessage(caught));
+      if (isConflict(caught)) {
+        setTypeConflict({ typeId: type.id, message: errorMessage(caught) });
+      } else {
+        setActionError(errorMessage(caught));
+      }
     }
   };
 
@@ -155,6 +167,7 @@ function MeetingTypesSection() {
       duration: Number(form.duration),
     };
 
+    setTypeConflict(null);
     try {
       if (editing) {
         await apiRequest("PATCH", `/owner/meeting-types/${editing.id}`, payload);
@@ -164,7 +177,12 @@ function MeetingTypesSection() {
       cancelEdit();
       reload();
     } catch (caught) {
-      setFormError(errorMessage(caught));
+      if (editing && isConflict(caught)) {
+        setFormError(null);
+        setTypeConflict({ typeId: editing.id, message: errorMessage(caught) });
+      } else {
+        setFormError(errorMessage(caught));
+      }
     }
   };
 
@@ -197,6 +215,11 @@ function MeetingTypesSection() {
               {type.description}
             </Text>
             <Text size="sm">{type.duration} мин</Text>
+            {typeConflict?.typeId === type.id && (
+              <Alert color="red" title="Тип нельзя изменить или удалить">
+                {typeConflict.message}
+              </Alert>
+            )}
             <Group>
               <Button variant="light" onClick={() => startEdit(type)}>
                 Изменить

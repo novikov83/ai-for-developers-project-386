@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from "fastify";
 import { validationError } from "../errors.js";
 import {
+  assertNoUpcomingMeetings,
   createMeetingTypeId,
   findMeetingType,
   listMeetingTypes,
@@ -87,12 +88,15 @@ export const ownerRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
 
   app.patch<{ Params: { id: string } }>("/owner/meeting-types/:id", async (request) => {
     const meetingType = findMeetingType(store, request.params.id);
-    Object.assign(meetingType, parseMeetingTypePatch(request.body));
+    const patch = parseMeetingTypePatch(request.body);
+    assertNoUpcomingMeetings(store, meetingType.id, Date.now());
+    Object.assign(meetingType, patch);
     return meetingType;
   });
 
   app.delete<{ Params: { id: string } }>("/owner/meeting-types/:id", async (request, reply) => {
     const meetingType = findMeetingType(store, request.params.id);
+    assertNoUpcomingMeetings(store, meetingType.id, Date.now());
     store.meetingTypes.splice(store.meetingTypes.indexOf(meetingType), 1);
     return reply.code(204).send();
   });

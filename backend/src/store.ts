@@ -50,6 +50,16 @@ export function isBusy(meetings: Meeting[], start: number, end: number): boolean
   return meetings.some((meeting) => start < meeting.end && end > meeting.start);
 }
 
+export function isUpcoming(meeting: Meeting, now: number): boolean {
+  return meeting.end > now;
+}
+
+export function assertNoUpcomingMeetings(store: Store, typeId: string, now: number): void {
+  if (store.meetings.some((meeting) => meeting.typeId === typeId && isUpcoming(meeting, now))) {
+    throw conflictError("На этот тип есть предстоящие встречи: изменить или удалить его нельзя");
+  }
+}
+
 export function reserveSlot(store: Store, meeting: Omit<Meeting, "id">): Meeting {
   if (isBusy(store.meetings, meeting.start, meeting.end)) {
     throw conflictError("Слот уже занят");
