@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { GuestTypeScreen } from "./GuestTypeScreen";
 import { MeetingTypeList, useMeetingTypes } from "./MeetingTypes";
 import { OwnerPage } from "./OwnerPage";
 
@@ -50,14 +51,24 @@ function GuestPage() {
     setSelectedId(id);
   };
 
-  const isComingSoon =
-    meetingTypes.state.status === "ok" &&
-    meetingTypes.state.types.some((type) => type.id === selectedId);
+  const selectedType =
+    meetingTypes.state.status === "ok" && selectedId !== null
+      ? meetingTypes.state.types.find((type) => type.id === selectedId)
+      : undefined;
 
-  if (isComingSoon) {
+  const isUnknownType =
+    meetingTypes.state.status === "ok" && selectedId !== null && selectedType === undefined;
+
+  useEffect(() => {
+    if (isUnknownType) {
+      window.history.replaceState(null, "", "/");
+    }
+  }, [isUnknownType]);
+
+  if (selectedType) {
     return (
-      <Container size="sm" py="xl">
-        <Title order={1}>Скоро</Title>
+      <Container size="md" py="xl">
+        <GuestTypeScreen type={selectedType} />
       </Container>
     );
   }
