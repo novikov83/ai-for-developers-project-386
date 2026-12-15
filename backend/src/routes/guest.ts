@@ -1,9 +1,11 @@
 import type { FastifyPluginAsync } from "fastify";
 import { validationError } from "../errors.js";
-import { listSlots } from "../slots.js";
-import { findMeetingType, listMeetingTypes, type Store } from "../store.js";
+import { parseUtcInstant } from "../instant.js";
+import { assertBookableStart, listSlots } from "../slots.js";
+import { findMeetingType, listMeetingTypes, reserveSlot, type Store } from "../store.js";
 
-const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/;
+const MINUTE_MS = 60_000;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readQueryText(value: unknown, field: string): string {
   if (typeof value !== "string" || value === "") {
@@ -13,14 +15,29 @@ function readQueryText(value: unknown, field: string): string {
 }
 
 function readQueryInstant(value: unknown, field: string): number {
-  const text = readQueryText(value, field);
-  const ms = Date.parse(text);
-  if (!UTC_INSTANT.test(text) || Number.isNaN(ms)) {
-    throw validationError(
-      `Параметр «${field}» должен быть датой и временем в UTC, например 2026-12-15T05:00:00Z`,
-    );
+  return parseUtcInstant(readQueryText(value, field), field);
+}
+
+function readBody(body: unknown): Record<string, unknown> {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    throw validationError("Тело запроса должно быть объектом");
   }
-  return ms;
+  return body as Record<string, unknown>;
+}
+
+function readRequiredText(value: unknown, field: string): string {
+  if (typeof value !== "string" || value.trim() === "") {
+    throw validationError(`Поле «${field}» обязательно`);
+  }
+  return value.trim();
+}
+
+function readEmail(value: unknown): string {
+  const email = readRequiredText(value, "email");
+  if (!EMAIL.test(email)) {
+    throw validationError("Поле «email» должно быть корректным адресом");
+  }
+  return email;
 }
 
 export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { store }) => {
@@ -34,6 +51,41 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
     const to = readQueryInstant(query.to, "to");
     const meetingType = findMeetingType(store, typeId);
 
-    return listSlots({ duration: meetingType.duration, from, to, now: Date.now() });
+    return listSlots({
+      duration: meetingType.duration,
+      from,
+      to,
+      now: Date.now(),
+      meetings: store.meetings,
+    });
+  });
+
+  app.post("/guest/bookings", async (request, reply) => {
+    const data = readBody(request.body);
+    const typeId = readRequiredText(data.typeId, "typeId");
+    const start = parseUtcInstant(data.start, "start");
+    const guestName = readRequiredText(data.name, "имя");
+    const guestEmail = readEmail(data.email);
+    const meetingType = findMeetingType(store, typeId);
+
+    assertBookableStart({ duration: meetingType.duration, start, now: Date.now() });
+    const meeting = reserveSlot(store, {
+      typeId,
+      start,
+      end: start + meetingType.duration * MINUTE_MS,
+      guestName,
+      guestEmail,
+    });
+
+    return reply.code(201).send({
+      id: meeting.id,
+      start: new Date(meeting.start).toISOString(),
+      end: new Date(meeting.end).toISOString(),
+      typeName: meetingType.name,
+      duration: meetingType.duration,
+      ownerDisplayName: store.ownerDisplayName,
+      guestName: meeting.guestName,
+      guestEmail: meeting.guestEmail,
+    });
   });
 };

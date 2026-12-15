@@ -16,3 +16,7 @@ export function validationError(message: string) {
 export function notFoundError(message: string) {
   return new ApiError(404, "NOT_FOUND", message);
 }
+
+export function conflictError(message: string) {
+  return new ApiError(409, "CONFLICT", message);
+}

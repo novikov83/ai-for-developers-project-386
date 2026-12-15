@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { notFoundError } from "./errors.js";
+import { conflictError, notFoundError } from "./errors.js";
 
 export type MeetingType = {
   id: string;
@@ -8,9 +8,19 @@ export type MeetingType = {
   duration: number;
 };
 
+export type Meeting = {
+  id: string;
+  typeId: string;
+  start: number;
+  end: number;
+  guestName: string;
+  guestEmail: string;
+};
+
 export type Store = {
   meetingTypes: MeetingType[];
   ownerDisplayName: string;
+  meetings: Meeting[];
 };
 
 export const DEFAULT_OWNER_DISPLAY_NAME = "Владелец календаря";
@@ -32,7 +42,21 @@ export function createStore(): Store {
       },
     ],
     ownerDisplayName: DEFAULT_OWNER_DISPLAY_NAME,
+    meetings: [],
   };
+}
+
+export function isBusy(meetings: Meeting[], start: number, end: number): boolean {
+  return meetings.some((meeting) => start < meeting.end && end > meeting.start);
+}
+
+export function reserveSlot(store: Store, meeting: Omit<Meeting, "id">): Meeting {
+  if (isBusy(store.meetings, meeting.start, meeting.end)) {
+    throw conflictError("Слот уже занят");
+  }
+  const reserved = { id: randomUUID(), ...meeting };
+  store.meetings.push(reserved);
+  return reserved;
 }
 
 export function listMeetingTypes(store: Store): MeetingType[] {
