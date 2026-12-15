@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Group, Loader, Select, Stack, Text, Title } from "@mantine/core";
+import { Button, Card, Group, Loader, Select, Stack, Text, Title } from "@mantine/core";
 import { apiRequest } from "./api";
 import { GuestBookingConfirmation } from "./GuestBookingConfirmation";
 import { GuestBookingModal, type Booking } from "./GuestBookingModal";
 import { GuestCalendar } from "./GuestCalendar";
 import { GuestSlots, type Slot } from "./GuestSlots";
 import type { MeetingType } from "./MeetingTypes";
+import { RetryAlert } from "./RetryAlert";
 import { BROWSER_TIME_ZONE, listTimeZones, type DateKey } from "./zonedTime";
 
 const TIME_ZONES = listTimeZones();
@@ -140,15 +141,7 @@ function OwnerSection({ state, onRetry }: OwnerSectionProps) {
   }
 
   if (state.status === "error") {
-    return (
-      <Alert color="red" title="Не удалось загрузить имя владельца">
-        <Group>
-          <Button variant="light" color="red" onClick={onRetry}>
-            Повторить
-          </Button>
-        </Group>
-      </Alert>
-    );
+    return <RetryAlert title="Не удалось загрузить имя владельца" onRetry={onRetry} />;
   }
 
   return (

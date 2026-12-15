@@ -15,6 +15,7 @@ import {
 } from "@mantine/core";
 import { apiRequest, errorMessage, isConflict } from "./api";
 import type { MeetingType } from "./MeetingTypes";
+import { RetryAlert } from "./RetryAlert";
 import { MOSCOW_TIME_ZONE, formatDateTime } from "./zonedTime";
 
 type Settings = { displayName: string };
@@ -235,16 +236,9 @@ function MeetingTypesSection() {
     <Stack gap="md">
       <Title order={2}>Типы встреч</Title>
       {loadError && (
-        <Alert color="red" title="Не удалось загрузить типы встреч">
-          <Stack gap="sm">
-            {loadError}
-            <Group>
-              <Button variant="light" color="red" onClick={reload}>
-                Повторить
-              </Button>
-            </Group>
-          </Stack>
-        </Alert>
+        <RetryAlert title="Не удалось загрузить типы встреч" onRetry={reload}>
+          {loadError}
+        </RetryAlert>
       )}
       {actionError && (
         <Alert color="red" title="Не удалось выполнить действие">

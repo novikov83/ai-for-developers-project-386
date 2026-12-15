@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Group, Loader, Stack, Text } from "@mantine/core";
+import { Card, Loader, Stack, Text } from "@mantine/core";
+import { RetryAlert } from "./RetryAlert";
 
 export type MeetingType = {
   id: string;
@@ -57,15 +58,7 @@ export function MeetingTypeList({ state, onRetry, onSelect }: MeetingTypeListPro
   }
 
   if (state.status === "error") {
-    return (
-      <Alert color="red" title="Не удалось загрузить типы встреч">
-        <Group>
-          <Button variant="light" color="red" onClick={onRetry}>
-            Повторить
-          </Button>
-        </Group>
-      </Alert>
-    );
+    return <RetryAlert title="Не удалось загрузить типы встреч" onRetry={onRetry} />;
   }
 
   if (state.types.length === 0) {

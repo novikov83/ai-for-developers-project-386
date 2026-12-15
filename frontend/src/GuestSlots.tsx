@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Badge, Button, Group, Loader, Stack, Text } from "@mantine/core";
+import { Badge, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import { apiRequest } from "./api";
+import { RetryAlert } from "./RetryAlert";
 import { addDays, formatDayTitle, formatTime, zonedMidnight, type DateKey } from "./zonedTime";
 
 export type Slot = {
@@ -91,13 +92,7 @@ function DaySlots({ typeId, date, timeZone, selectedStart, onSelect }: DaySlotsP
       </Text>
       {state.status === "loading" && <Loader size="sm" />}
       {state.status === "error" && (
-        <Alert color="red" title="Не удалось загрузить слоты">
-          <Group>
-            <Button variant="light" color="red" onClick={retry}>
-              Повторить
-            </Button>
-          </Group>
-        </Alert>
+        <RetryAlert title="Не удалось загрузить слоты" onRetry={retry} />
       )}
       {state.status === "ok" && state.slots.length === 0 && (
         <Text c="dimmed">На этот день слотов нет</Text>
