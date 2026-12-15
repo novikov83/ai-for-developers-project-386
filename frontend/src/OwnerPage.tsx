@@ -74,7 +74,7 @@ function UpcomingMeetingsSection() {
       {meetings === null && !error && <Loader size="sm" />}
       {meetings?.length === 0 && <Text c="dimmed">Предстоящих встреч нет</Text>}
       {meetings?.map((meeting) => (
-        <Card key={meeting.id} withBorder>
+        <Card key={meeting.id} withBorder data-testid="owner-meeting">
           <Stack gap="xs">
             <Text fw={600}>
               {formatDateTime(Date.parse(meeting.start), MOSCOW_TIME_ZONE)} (Москва)
