@@ -1,6 +1,12 @@
 import type { FastifyPluginAsync } from "fastify";
-import { notFoundError, validationError } from "../errors.js";
-import { createMeetingTypeId, listMeetingTypes, type MeetingType, type Store } from "../store.js";
+import { validationError } from "../errors.js";
+import {
+  createMeetingTypeId,
+  findMeetingType,
+  listMeetingTypes,
+  type MeetingType,
+  type Store,
+} from "../store.js";
 
 const MIN_DURATION = 15;
 const MAX_DURATION = 480;
@@ -61,14 +67,6 @@ function parseMeetingTypePatch(body: unknown): Partial<MeetingTypeFields> {
 
 function parseDisplayName(body: unknown): string {
   return readText(readBody(body).displayName, "отображаемое имя");
-}
-
-function findMeetingType(store: Store, id: string): MeetingType {
-  const meetingType = store.meetingTypes.find((type) => type.id === id);
-  if (!meetingType) {
-    throw notFoundError("Тип встречи не найден");
-  }
-  return meetingType;
 }
 
 export const ownerRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { store }) => {

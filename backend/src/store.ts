@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { notFoundError } from "./errors.js";
 
 export type MeetingType = {
   id: string;
@@ -40,4 +41,12 @@ export function listMeetingTypes(store: Store): MeetingType[] {
 
 export function createMeetingTypeId(): string {
   return randomUUID();
+}
+
+export function findMeetingType(store: Store, id: string): MeetingType {
+  const meetingType = store.meetingTypes.find((type) => type.id === id);
+  if (!meetingType) {
+    throw notFoundError("Тип встречи не найден");
+  }
+  return meetingType;
 }
