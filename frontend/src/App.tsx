@@ -67,8 +67,8 @@ function GuestPage() {
 
   if (selectedType) {
     return (
-      <Container size="md" py="xl">
-        <GuestTypeScreen type={selectedType} />
+      <Container size="xl" py="xl">
+        <GuestTypeScreen key={selectedType.id} type={selectedType} />
       </Container>
     );
   }

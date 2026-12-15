@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Card, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Card, Group, Loader, Select, Stack, Text, Title } from "@mantine/core";
 import { apiRequest } from "./api";
+import { GuestCalendar } from "./GuestCalendar";
+import { GuestSlots } from "./GuestSlots";
 import type { MeetingType } from "./MeetingTypes";
+import { BROWSER_TIME_ZONE, listTimeZones, type DateKey } from "./zonedTime";
+
+const TIME_ZONES = listTimeZones();
 
 type OwnerState =
   | { status: "loading" }
@@ -46,16 +51,32 @@ type GuestTypeScreenProps = {
 
 export function GuestTypeScreen({ type }: GuestTypeScreenProps) {
   const owner = useOwnerName();
+  const [timeZone, setTimeZone] = useState(BROWSER_TIME_ZONE);
+  const [selectedDate, setSelectedDate] = useState<DateKey | null>(null);
 
   return (
-    <Group align="flex-start" gap="lg">
+    <Group align="flex-start" gap="lg" wrap="wrap">
       <Card withBorder w={280}>
         <Stack gap="sm">
           <Title order={1}>{type.name}</Title>
           <Text c="dimmed">{type.description}</Text>
           <Text size="sm">{type.duration} мин</Text>
           <OwnerSection state={owner.state} onRetry={owner.retry} />
+          <Select
+            label="Часовой пояс"
+            data={TIME_ZONES}
+            value={timeZone}
+            onChange={(value) => value && setTimeZone(value)}
+            allowDeselect={false}
+            searchable
+          />
         </Stack>
+      </Card>
+      <Card withBorder w={440}>
+        <GuestCalendar timeZone={timeZone} selectedDate={selectedDate} onSelect={setSelectedDate} />
+      </Card>
+      <Card withBorder w={280}>
+        <GuestSlots typeId={type.id} date={selectedDate} timeZone={timeZone} />
       </Card>
     </Group>
   );
