@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { MeetingTypes } from "./MeetingTypes";
 
 type BackendStatus = "checking" | "ok" | "error";
 
+function readTypeFromUrl() {
+  return new URLSearchParams(window.location.search).get("type");
+}
+
 export function App() {
   const [status, setStatus] = useState<BackendStatus>("checking");
+  const [selectedId, setSelectedId] = useState(readTypeFromUrl);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -22,6 +28,18 @@ export function App() {
     return () => controller.abort();
   }, []);
 
+  useEffect(() => {
+    const handlePopState = () => setSelectedId(readTypeFromUrl());
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const selectType = (id: string) => {
+    window.history.pushState(null, "", `?type=${encodeURIComponent(id)}`);
+    setSelectedId(id);
+  };
+
   return (
     <Container size="sm" py="xl">
       <Stack gap="md">
@@ -37,6 +55,11 @@ export function App() {
           <Alert color="red" title="Нет связи с бэкендом">
             Запустите бэкенд: mise run dev
           </Alert>
+        )}
+        {selectedId === null ? (
+          <MeetingTypes onSelect={selectType} />
+        ) : (
+          <Title order={2}>Скоро</Title>
         )}
       </Stack>
     </Container>
