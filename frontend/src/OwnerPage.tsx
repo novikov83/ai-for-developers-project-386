@@ -15,8 +15,19 @@ import {
 } from "@mantine/core";
 import { apiRequest, errorMessage } from "./api";
 import type { MeetingType } from "./MeetingTypes";
+import { MOSCOW_TIME_ZONE, formatDateTime } from "./zonedTime";
 
 type Settings = { displayName: string };
+
+type OwnerMeeting = {
+  id: string;
+  start: string;
+  end: string;
+  typeId: string;
+  typeName: string;
+  guestName: string;
+  guestEmail: string;
+};
 
 type MeetingTypeForm = {
   name: string;
@@ -33,8 +44,46 @@ export function OwnerPage() {
         <Title order={1}>Владелец календаря</Title>
         <DisplayNameSection />
         <MeetingTypesSection />
+        <UpcomingMeetingsSection />
       </Stack>
     </Container>
+  );
+}
+
+function UpcomingMeetingsSection() {
+  const [meetings, setMeetings] = useState<OwnerMeeting[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiRequest<OwnerMeeting[]>("GET", "/owner/meetings")
+      .then((list) => setMeetings(list))
+      .catch((caught: unknown) => setError(errorMessage(caught)));
+  }, []);
+
+  return (
+    <Stack gap="md">
+      <Title order={2}>Предстоящие встречи</Title>
+      {error && (
+        <Alert color="red" title="Не удалось загрузить встречи">
+          {error}
+        </Alert>
+      )}
+      {meetings === null && !error && <Loader size="sm" />}
+      {meetings?.length === 0 && <Text c="dimmed">Предстоящих встреч нет</Text>}
+      {meetings?.map((meeting) => (
+        <Card key={meeting.id} withBorder>
+          <Stack gap="xs">
+            <Text fw={600}>
+              {formatDateTime(Date.parse(meeting.start), MOSCOW_TIME_ZONE)} (Москва)
+            </Text>
+            <Text size="sm">{meeting.typeName}</Text>
+            <Text size="sm">
+              {meeting.guestName}, {meeting.guestEmail}
+            </Text>
+          </Stack>
+        </Card>
+      ))}
+    </Stack>
   );
 }
 
