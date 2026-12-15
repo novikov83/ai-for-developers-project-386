@@ -13,7 +13,7 @@ import {
   Textarea,
   Title,
 } from "@mantine/core";
-import { apiRequest, ApiRequestError, errorMessage } from "./api";
+import { apiRequest, errorMessage, isConflict } from "./api";
 import type { MeetingType } from "./MeetingTypes";
 import { MOSCOW_TIME_ZONE, formatDateTime } from "./zonedTime";
 
@@ -38,10 +38,6 @@ type MeetingTypeForm = {
 type TypeConflict = { typeId: string; message: string };
 
 const emptyForm: MeetingTypeForm = { name: "", description: "", duration: 30 };
-
-function isConflict(error: unknown): boolean {
-  return error instanceof ApiRequestError && error.status === 409;
-}
 
 export function OwnerPage() {
   return (

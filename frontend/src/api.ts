@@ -1,11 +1,9 @@
 export class ApiRequestError extends Error {
   status: number | undefined;
-  code: string | undefined;
 
-  constructor(message: string, status?: number, code?: string) {
+  constructor(message: string, status?: number) {
     super(message);
     this.status = status;
-    this.code = code;
   }
 }
 
@@ -24,13 +22,8 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   if (!response.ok) {
     const error = (await response.json().catch(() => null)) as {
       message?: string;
-      code?: string;
     } | null;
-    throw new ApiRequestError(
-      error?.message ?? `Ошибка ${response.status}`,
-      response.status,
-      error?.code,
-    );
+    throw new ApiRequestError(error?.message ?? `Ошибка ${response.status}`, response.status);
   }
 
   if (response.status === 204) {
@@ -42,4 +35,8 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
 
 export function errorMessage(error: unknown): string {
   return error instanceof ApiRequestError ? error.message : "Неизвестная ошибка";
+}
+
+export function isConflict(error: unknown): boolean {
+  return error instanceof ApiRequestError && error.status === 409;
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from "@mantine/core";
-import { ApiRequestError, apiRequest, errorMessage } from "./api";
+import { apiRequest, errorMessage, isConflict } from "./api";
 import type { Slot } from "./GuestSlots";
 import { formatDateTime, formatTime } from "./zonedTime";
 
@@ -78,7 +78,7 @@ export function GuestBookingModal({
       });
       onBooked(booking);
     } catch (error) {
-      if (error instanceof ApiRequestError && error.status === 409) {
+      if (isConflict(error)) {
         setConflict(true);
         onConflict();
       } else {
