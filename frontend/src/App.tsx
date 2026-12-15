@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
-import { MeetingTypes } from "./MeetingTypes";
+import { MeetingTypeList, useMeetingTypes } from "./MeetingTypes";
 
 type BackendStatus = "checking" | "ok" | "error";
 
@@ -11,6 +11,7 @@ function readTypeFromUrl() {
 export function App() {
   const [status, setStatus] = useState<BackendStatus>("checking");
   const [selectedId, setSelectedId] = useState(readTypeFromUrl);
+  const meetingTypes = useMeetingTypes();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,6 +41,18 @@ export function App() {
     setSelectedId(id);
   };
 
+  const isComingSoon =
+    meetingTypes.state.status === "ok" &&
+    meetingTypes.state.types.some((type) => type.id === selectedId);
+
+  if (isComingSoon) {
+    return (
+      <Container size="sm" py="xl">
+        <Title order={1}>Скоро</Title>
+      </Container>
+    );
+  }
+
   return (
     <Container size="sm" py="xl">
       <Stack gap="md">
@@ -56,11 +69,11 @@ export function App() {
             Запустите бэкенд: mise run dev
           </Alert>
         )}
-        {selectedId === null ? (
-          <MeetingTypes onSelect={selectType} />
-        ) : (
-          <Title order={2}>Скоро</Title>
-        )}
+        <MeetingTypeList
+          state={meetingTypes.state}
+          onRetry={meetingTypes.retry}
+          onSelect={selectType}
+        />
       </Stack>
     </Container>
   );

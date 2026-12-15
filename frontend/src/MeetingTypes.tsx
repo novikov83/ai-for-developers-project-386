@@ -8,17 +8,13 @@ export type MeetingType = {
   duration: number;
 };
 
-type LoadState =
+export type MeetingTypesState =
   | { status: "loading" }
   | { status: "ok"; types: MeetingType[] }
   | { status: "error" };
 
-type MeetingTypesProps = {
-  onSelect: (id: string) => void;
-};
-
-export function MeetingTypes({ onSelect }: MeetingTypesProps) {
-  const [state, setState] = useState<LoadState>({ status: "loading" });
+export function useMeetingTypes() {
+  const [state, setState] = useState<MeetingTypesState>({ status: "loading" });
   const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
@@ -41,6 +37,21 @@ export function MeetingTypes({ onSelect }: MeetingTypesProps) {
     return () => controller.abort();
   }, [retryCount]);
 
+  const retry = () => {
+    setState({ status: "loading" });
+    setRetryCount((value) => value + 1);
+  };
+
+  return { state, retry };
+}
+
+type MeetingTypeListProps = {
+  state: MeetingTypesState;
+  onRetry: () => void;
+  onSelect: (id: string) => void;
+};
+
+export function MeetingTypeList({ state, onRetry, onSelect }: MeetingTypeListProps) {
   if (state.status === "loading") {
     return <Loader size="sm" />;
   }
@@ -49,14 +60,7 @@ export function MeetingTypes({ onSelect }: MeetingTypesProps) {
     return (
       <Alert color="red" title="Не удалось загрузить типы встреч">
         <Group>
-          <Button
-            variant="light"
-            color="red"
-            onClick={() => {
-              setState({ status: "loading" });
-              setRetryCount((value) => value + 1);
-            }}
-          >
+          <Button variant="light" color="red" onClick={onRetry}>
             Повторить
           </Button>
         </Group>
