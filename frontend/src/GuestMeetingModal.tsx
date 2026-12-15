@@ -6,7 +6,7 @@ import { formatDateTime, formatTime } from "./zonedTime";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export type Booking = {
+export type GuestMeeting = {
   id: string;
   start: string;
   end: string;
@@ -35,23 +35,23 @@ function validate(name: string, email: string): FormErrors {
   return errors;
 }
 
-type GuestBookingModalProps = {
+type GuestMeetingModalProps = {
   typeId: string;
   slot: Slot;
   timeZone: string;
   onClose: () => void;
-  onBooked: (booking: Booking) => void;
+  onCreated: (meeting: GuestMeeting) => void;
   onConflict: () => void;
 };
 
-export function GuestBookingModal({
+export function GuestMeetingModal({
   typeId,
   slot,
   timeZone,
   onClose,
-  onBooked,
+  onCreated,
   onConflict,
-}: GuestBookingModalProps) {
+}: GuestMeetingModalProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
@@ -70,13 +70,13 @@ export function GuestBookingModal({
     setSubmitting(true);
     setFormError(null);
     try {
-      const booking = await apiRequest<Booking>("POST", "/guest/bookings", {
+      const meeting = await apiRequest<GuestMeeting>("POST", "/guest/meetings", {
         typeId,
         start: slot.start,
         name: name.trim(),
         email: email.trim(),
       });
-      onBooked(booking);
+      onCreated(meeting);
     } catch (error) {
       if (isConflict(error)) {
         setConflict(true);

@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Group, Loader, Select, Stack, Text, Title } from "@mantine/core";
 import { apiRequest } from "./api";
-import { GuestBookingConfirmation } from "./GuestBookingConfirmation";
-import { GuestBookingModal, type Booking } from "./GuestBookingModal";
+import { GuestMeetingConfirmation } from "./GuestMeetingConfirmation";
+import { GuestMeetingModal, type GuestMeeting } from "./GuestMeetingModal";
 import { GuestCalendar } from "./GuestCalendar";
 import { GuestSlots, type Slot } from "./GuestSlots";
 import type { MeetingType } from "./MeetingTypes";
@@ -57,12 +57,12 @@ export function GuestScheduleScreen({ type }: GuestScheduleScreenProps) {
   const [timeZone, setTimeZone] = useState(BROWSER_TIME_ZONE);
   const [selectedDate, setSelectedDate] = useState<DateKey | null>(null);
   const [selectedSlot, setSelectedSlot] = useState<Slot | null>(null);
-  const [bookingSlot, setBookingSlot] = useState<Slot | null>(null);
+  const [meetingSlot, setMeetingSlot] = useState<Slot | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
-  const [booking, setBooking] = useState<Booking | null>(null);
+  const [meeting, setMeeting] = useState<GuestMeeting | null>(null);
 
-  if (booking !== null) {
-    return <GuestBookingConfirmation booking={booking} timeZone={timeZone} />;
+  if (meeting !== null) {
+    return <GuestMeetingConfirmation meeting={meeting} timeZone={timeZone} />;
   }
 
   const selectDate = (date: DateKey) => {
@@ -108,20 +108,20 @@ export function GuestScheduleScreen({ type }: GuestScheduleScreenProps) {
               onSelect={setSelectedSlot}
             />
             {selectedSlot !== null && (
-              <Button onClick={() => setBookingSlot(selectedSlot)}>Подтвердить</Button>
+              <Button onClick={() => setMeetingSlot(selectedSlot)}>Подтвердить</Button>
             )}
           </Stack>
         </Card>
       </Group>
-      {bookingSlot !== null && (
-        <GuestBookingModal
+      {meetingSlot !== null && (
+        <GuestMeetingModal
           typeId={type.id}
-          slot={bookingSlot}
+          slot={meetingSlot}
           timeZone={timeZone}
-          onClose={() => setBookingSlot(null)}
-          onBooked={(created) => {
-            setBooking(created);
-            setBookingSlot(null);
+          onClose={() => setMeetingSlot(null)}
+          onCreated={(created) => {
+            setMeeting(created);
+            setMeetingSlot(null);
           }}
           onConflict={handleConflict}
         />

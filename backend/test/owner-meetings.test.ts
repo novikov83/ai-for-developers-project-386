@@ -17,7 +17,7 @@ afterEach(async () => {
 function book(payload: Record<string, unknown>) {
   return app.inject({
     method: "POST",
-    url: "/guest/bookings",
+    url: "/guest/meetings",
     payload: { name: "Анна Иванова", email: "anna@example.com", ...payload },
   });
 }

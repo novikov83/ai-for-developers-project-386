@@ -131,7 +131,7 @@ describe("GET /guest/slots grid", () => {
   });
 });
 
-describe("GET /guest/slots booking window", () => {
+describe("GET /guest/slots meeting window", () => {
   it("counts the window from today in Moscow, not in UTC", async () => {
     vi.setSystemTime(new Date("2026-12-14T21:30:00Z"));
 

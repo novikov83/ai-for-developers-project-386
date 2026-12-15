@@ -7,7 +7,7 @@ const MOSCOW_OFFSET_MS = 3 * 60 * MINUTE_MS;
 const WORK_START_MINUTE = 8 * 60;
 const WORK_END_MINUTE = 20 * 60;
 const GRID_MINUTES = 15;
-const BOOKING_WINDOW_DAYS = 14;
+const MEETING_WINDOW_DAYS = 14;
 
 export type Slot = {
   start: string;
@@ -42,7 +42,7 @@ export function assertBookableStart({ duration, start, now }: BookableStartQuery
     throw validationError("Слот должен целиком попадать в рабочие часы 08:00–20:00 по Москве");
   }
   const windowStart = moscowMidnight(now);
-  if (start < windowStart || start >= windowStart + BOOKING_WINDOW_DAYS * DAY_MS) {
+  if (start < windowStart || start >= windowStart + MEETING_WINDOW_DAYS * DAY_MS) {
     throw validationError("Запись возможна только на ближайшие 14 дней по Москве");
   }
   if (start <= now) {
@@ -54,7 +54,7 @@ export function listSlots({ duration, from, to, now, meetings }: SlotsQuery): Sl
   const windowStart = moscowMidnight(now);
   const slots: Slot[] = [];
 
-  for (let day = 0; day < BOOKING_WINDOW_DAYS; day++) {
+  for (let day = 0; day < MEETING_WINDOW_DAYS; day++) {
     const dayStart = windowStart + day * DAY_MS;
     for (
       let minute = WORK_START_MINUTE;

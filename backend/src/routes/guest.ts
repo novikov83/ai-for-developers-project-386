@@ -46,7 +46,7 @@ export const guestRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
     });
   });
 
-  app.post("/guest/bookings", async (request, reply) => {
+  app.post("/guest/meetings", async (request, reply) => {
     const data = readBody(request.body);
     const typeId = readRequiredText(data.typeId, "typeId");
     const start = parseUtcInstant(data.start, "start");

@@ -4,7 +4,7 @@ import {
   dateKeyAt,
   dateKeyOf,
   formatMonthTitle,
-  isInBookingWindow,
+  isInMeetingWindow,
   parseDateKey,
   type DateKey,
 } from "./zonedTime";
@@ -68,7 +68,7 @@ export function GuestCalendar({ timeZone, selectedDate, onSelect }: GuestCalenda
           <div key={key} />
         ))}
         {days.map((key) => {
-          const inWindow = isInBookingWindow(key, timeZone, now);
+          const inWindow = isInMeetingWindow(key, timeZone, now);
           return (
             <Button
               key={key}

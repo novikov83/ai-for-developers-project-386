@@ -77,7 +77,7 @@ function GuestPage() {
     <Container size="sm" py="xl">
       <Stack gap="md">
         <Title order={1}>Календарь звонков</Title>
-        <Text c="dimmed">Сервис бронирования встреч</Text>
+        <Text c="dimmed">Сервис записи на встречи</Text>
         <Group gap="xs">
           <Text>Бэкенд:</Text>
           {status === "checking" && <Loader size="sm" />}

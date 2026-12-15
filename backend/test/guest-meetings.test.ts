@@ -14,7 +14,7 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const validBooking = {
+const validMeeting = {
   typeId: "short",
   start: "2026-12-15T05:00:00Z",
   name: "Анна Иванова",
@@ -22,16 +22,16 @@ const validBooking = {
 };
 
 function book(payload: Record<string, unknown>) {
-  return app.inject({ method: "POST", url: "/guest/bookings", payload });
+  return app.inject({ method: "POST", url: "/guest/meetings", payload });
 }
 
 function slotsUrl(params: Record<string, string>) {
   return `/guest/slots?${new URLSearchParams(params).toString()}`;
 }
 
-describe("POST /guest/bookings success", () => {
-  it("creates a booking and returns 201 with the meeting details", async () => {
-    const response = await book(validBooking);
+describe("POST /guest/meetings success", () => {
+  it("creates a meeting and returns 201 with the meeting details", async () => {
+    const response = await book(validMeeting);
 
     expect(response.statusCode).toBe(201);
     expect(response.json()).toEqual({
@@ -47,14 +47,14 @@ describe("POST /guest/bookings success", () => {
   });
 
   it("trims the guest name", async () => {
-    const response = await book({ ...validBooking, name: "  Анна  " });
+    const response = await book({ ...validMeeting, name: "  Анна  " });
 
     expect(response.statusCode).toBe(201);
     expect(response.json<{ guestName: string }>().guestName).toBe("Анна");
   });
 
   it("marks the booked slot and overlapping slots of other types as busy", async () => {
-    await book({ ...validBooking, typeId: "standard" });
+    await book({ ...validMeeting, typeId: "standard" });
 
     const response = await app.inject({
       method: "GET",
@@ -73,7 +73,7 @@ describe("POST /guest/bookings success", () => {
   });
 });
 
-describe("POST /guest/bookings validation", () => {
+describe("POST /guest/meetings validation", () => {
   it.each([
     ["name is blank", { name: "   " }],
     ["name is missing", { name: undefined }],
@@ -84,18 +84,18 @@ describe("POST /guest/bookings validation", () => {
     ["start is not on the 15-minute grid", { start: "2026-12-15T05:05:00Z" }],
     ["start is before working hours", { start: "2026-12-15T04:45:00Z" }],
     ["slot ends after working hours", { start: "2026-12-15T16:50:00Z" }],
-    ["start is after the booking window", { start: "2026-12-28T06:00:00Z" }],
+    ["start is after the meeting window", { start: "2026-12-28T06:00:00Z" }],
     ["slot has already started", { start: "2026-12-14T11:45:00Z" }],
     ["typeId is missing", { typeId: undefined }],
   ])("returns 400 VALIDATION_ERROR when %s", async (_case, overrides) => {
-    const response = await book({ ...validBooking, ...overrides });
+    const response = await book({ ...validMeeting, ...overrides });
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({ code: "VALIDATION_ERROR", message: expect.any(String) });
   });
 
-  it("accepts the last day of the booking window in Moscow", async () => {
-    const response = await book({ ...validBooking, start: "2026-12-27T06:00:00Z" });
+  it("accepts the last day of the meeting window in Moscow", async () => {
+    const response = await book({ ...validMeeting, start: "2026-12-27T06:00:00Z" });
 
     expect(response.statusCode).toBe(201);
   });
@@ -103,53 +103,53 @@ describe("POST /guest/bookings validation", () => {
   it("rejects a slot that starts exactly now", async () => {
     vi.setSystemTime(new Date("2026-12-15T05:00:00Z"));
 
-    const response = await book(validBooking);
+    const response = await book(validMeeting);
 
     expect(response.statusCode).toBe(400);
     expect(response.json()).toEqual({ code: "VALIDATION_ERROR", message: expect.any(String) });
   });
 });
 
-describe("POST /guest/bookings unknown type", () => {
+describe("POST /guest/meetings unknown type", () => {
   it("returns 404 NOT_FOUND for an unknown typeId", async () => {
-    const response = await book({ ...validBooking, typeId: "missing" });
+    const response = await book({ ...validMeeting, typeId: "missing" });
 
     expect(response.statusCode).toBe(404);
     expect(response.json()).toEqual({ code: "NOT_FOUND", message: expect.any(String) });
   });
 });
 
-describe("POST /guest/bookings conflicts", () => {
+describe("POST /guest/meetings conflicts", () => {
   it("returns 409 CONFLICT when the same slot is already booked", async () => {
-    await book(validBooking);
+    await book(validMeeting);
 
-    const response = await book({ ...validBooking, name: "Борис", email: "boris@example.com" });
+    const response = await book({ ...validMeeting, name: "Борис", email: "boris@example.com" });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ code: "CONFLICT", message: expect.any(String) });
   });
 
   it("returns 409 CONFLICT when a meeting of another type overlaps the slot", async () => {
-    await book({ ...validBooking, typeId: "standard" });
+    await book({ ...validMeeting, typeId: "standard" });
 
-    const response = await book({ ...validBooking, start: "2026-12-15T05:15:00Z" });
+    const response = await book({ ...validMeeting, start: "2026-12-15T05:15:00Z" });
 
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ code: "CONFLICT", message: expect.any(String) });
   });
 
   it("lets a slot that starts right after a meeting ends be booked", async () => {
-    await book({ ...validBooking, typeId: "standard" });
+    await book({ ...validMeeting, typeId: "standard" });
 
-    const response = await book({ ...validBooking, start: "2026-12-15T05:30:00Z" });
+    const response = await book({ ...validMeeting, start: "2026-12-15T05:30:00Z" });
 
     expect(response.statusCode).toBe(201);
   });
 
   it("accepts exactly one of two parallel requests for the same slot", async () => {
     const [first, second] = await Promise.all([
-      book(validBooking),
-      book({ ...validBooking, name: "Борис", email: "boris@example.com" }),
+      book(validMeeting),
+      book({ ...validMeeting, name: "Борис", email: "boris@example.com" }),
     ]);
 
     expect([first.statusCode, second.statusCode].sort((a, b) => a - b)).toEqual([201, 409]);

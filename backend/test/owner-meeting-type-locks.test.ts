@@ -17,7 +17,7 @@ afterEach(async () => {
 function book(typeId: string, start: string) {
   return app.inject({
     method: "POST",
-    url: "/guest/bookings",
+    url: "/guest/meetings",
     payload: { typeId, start, name: "Анна Иванова", email: "anna@example.com" },
   });
 }

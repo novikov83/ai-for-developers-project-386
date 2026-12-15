@@ -1,23 +1,23 @@
 import { Button, Card, Stack, Text, Title } from "@mantine/core";
-import type { Booking } from "./GuestBookingModal";
+import type { GuestMeeting } from "./GuestMeetingModal";
 import { formatDateTime, formatTime, MOSCOW_TIME_ZONE } from "./zonedTime";
 
-type GuestBookingConfirmationProps = {
-  booking: Booking;
+type GuestMeetingConfirmationProps = {
+  meeting: GuestMeeting;
   timeZone: string;
 };
 
-export function GuestBookingConfirmation({ booking, timeZone }: GuestBookingConfirmationProps) {
-  const start = Date.parse(booking.start);
-  const end = Date.parse(booking.end);
+export function GuestMeetingConfirmation({ meeting, timeZone }: GuestMeetingConfirmationProps) {
+  const start = Date.parse(meeting.start);
+  const end = Date.parse(meeting.end);
 
   return (
     <Card withBorder w={440}>
       <Stack gap="sm">
         <Title order={1}>Встреча записана</Title>
-        <Detail label="Тип встречи" value={booking.typeName} />
-        <Detail label="Длительность" value={`${booking.duration} мин`} />
-        <Detail label="Владелец" value={booking.ownerDisplayName} />
+        <Detail label="Тип встречи" value={meeting.typeName} />
+        <Detail label="Длительность" value={`${meeting.duration} мин`} />
+        <Detail label="Владелец" value={meeting.ownerDisplayName} />
         <Detail
           label="Дата и время"
           value={`${formatDateTime(start, timeZone)} – ${formatTime(end, timeZone)}`}
@@ -26,8 +26,8 @@ export function GuestBookingConfirmation({ booking, timeZone }: GuestBookingConf
           label="Москва"
           value={`${formatDateTime(start, MOSCOW_TIME_ZONE)} – ${formatTime(end, MOSCOW_TIME_ZONE)}`}
         />
-        <Detail label="Имя" value={booking.guestName} />
-        <Detail label="Email" value={booking.guestEmail} />
+        <Detail label="Имя" value={meeting.guestName} />
+        <Detail label="Email" value={meeting.guestEmail} />
         <Button component="a" href="/" variant="light">
           На главную
         </Button>

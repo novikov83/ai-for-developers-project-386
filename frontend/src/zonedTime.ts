@@ -1,6 +1,6 @@
 export const BROWSER_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const MOSCOW_TIME_ZONE = "Europe/Moscow";
-export const BOOKING_WINDOW_DAYS = 14;
+export const MEETING_WINDOW_DAYS = 14;
 
 export type DateKey = string;
 
@@ -80,10 +80,10 @@ export function zonedMidnight(key: DateKey, timeZone: string): number {
   return naive - offsetMs(guess, timeZone);
 }
 
-export function isInBookingWindow(key: DateKey, timeZone: string, nowMs: number): boolean {
+export function isInMeetingWindow(key: DateKey, timeZone: string, nowMs: number): boolean {
   const today = dateKeyAt(nowMs, MOSCOW_TIME_ZONE);
   const windowStart = zonedMidnight(today, MOSCOW_TIME_ZONE);
-  const windowEnd = zonedMidnight(addDays(today, BOOKING_WINDOW_DAYS), MOSCOW_TIME_ZONE);
+  const windowEnd = zonedMidnight(addDays(today, MEETING_WINDOW_DAYS), MOSCOW_TIME_ZONE);
   const dayStart = zonedMidnight(key, timeZone);
   const dayEnd = zonedMidnight(addDays(key, 1), timeZone);
   return dayStart < windowEnd && dayEnd > windowStart;
