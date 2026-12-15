@@ -1,33 +1,20 @@
 import type { FastifyPluginAsync } from "fastify";
 import { validationError } from "../errors.js";
+import { readBody, readRequiredText } from "../input.js";
 import {
-  assertNoUpcomingMeetings,
-  createMeetingTypeId,
+  createMeetingType,
+  deleteMeetingType,
   findMeetingType,
   listMeetingTypes,
   listUpcomingMeetings,
-  type MeetingType,
+  setOwnerDisplayName,
+  type MeetingTypeFields,
   type Store,
+  updateMeetingType,
 } from "../store.js";
 
 const MIN_DURATION = 15;
 const MAX_DURATION = 480;
-
-type MeetingTypeFields = Omit<MeetingType, "id">;
-
-function readBody(body: unknown): Record<string, unknown> {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw validationError("Тело запроса должно быть объектом");
-  }
-  return body as Record<string, unknown>;
-}
-
-function readText(value: unknown, field: string): string {
-  if (typeof value !== "string" || value.trim() === "") {
-    throw validationError(`Поле «${field}» обязательно`);
-  }
-  return value.trim();
-}
 
 function readDuration(value: unknown): number {
   if (
@@ -46,8 +33,8 @@ function readDuration(value: unknown): number {
 function parseMeetingTypeFields(body: unknown): MeetingTypeFields {
   const data = readBody(body);
   return {
-    name: readText(data.name, "название"),
-    description: readText(data.description, "описание"),
+    name: readRequiredText(data.name, "название"),
+    description: readRequiredText(data.description, "описание"),
     duration: readDuration(data.duration),
   };
 }
@@ -56,10 +43,10 @@ function parseMeetingTypePatch(body: unknown): Partial<MeetingTypeFields> {
   const data = readBody(body);
   const patch: Partial<MeetingTypeFields> = {};
   if (data.name !== undefined) {
-    patch.name = readText(data.name, "название");
+    patch.name = readRequiredText(data.name, "название");
   }
   if (data.description !== undefined) {
-    patch.description = readText(data.description, "описание");
+    patch.description = readRequiredText(data.description, "описание");
   }
   if (data.duration !== undefined) {
     patch.duration = readDuration(data.duration);
@@ -68,15 +55,14 @@ function parseMeetingTypePatch(body: unknown): Partial<MeetingTypeFields> {
 }
 
 function parseDisplayName(body: unknown): string {
-  return readText(readBody(body).displayName, "отображаемое имя");
+  return readRequiredText(readBody(body).displayName, "отображаемое имя");
 }
 
 export const ownerRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { store }) => {
   app.get("/owner/meeting-types", async () => listMeetingTypes(store));
 
   app.post("/owner/meeting-types", async (request, reply) => {
-    const meetingType = { id: createMeetingTypeId(), ...parseMeetingTypeFields(request.body) };
-    store.meetingTypes.push(meetingType);
+    const meetingType = createMeetingType(store, parseMeetingTypeFields(request.body));
     return reply.code(201).send(meetingType);
   });
 
@@ -85,22 +71,19 @@ export const ownerRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
   app.get("/owner/settings", async () => ({ displayName: store.ownerDisplayName }));
 
   app.put("/owner/settings", async (request) => {
-    store.ownerDisplayName = parseDisplayName(request.body);
-    return { displayName: store.ownerDisplayName };
+    const displayName = setOwnerDisplayName(store, parseDisplayName(request.body));
+    return { displayName };
   });
 
   app.patch<{ Params: { id: string } }>("/owner/meeting-types/:id", async (request) => {
-    const meetingType = findMeetingType(store, request.params.id);
+    // 404 проверяем до разбора тела: неизвестный тип отвечает 404 даже при неверном теле.
+    findMeetingType(store, request.params.id);
     const patch = parseMeetingTypePatch(request.body);
-    assertNoUpcomingMeetings(store, meetingType.id, Date.now());
-    Object.assign(meetingType, patch);
-    return meetingType;
+    return updateMeetingType(store, request.params.id, patch, Date.now());
   });
 
   app.delete<{ Params: { id: string } }>("/owner/meeting-types/:id", async (request, reply) => {
-    const meetingType = findMeetingType(store, request.params.id);
-    assertNoUpcomingMeetings(store, meetingType.id, Date.now());
-    store.meetingTypes.splice(store.meetingTypes.indexOf(meetingType), 1);
+    deleteMeetingType(store, request.params.id, Date.now());
     return reply.code(204).send();
   });
 };

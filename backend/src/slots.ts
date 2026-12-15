@@ -1,7 +1,7 @@
 import { validationError } from "./errors.js";
 import { isBusy, type Meeting } from "./store.js";
 
-const MINUTE_MS = 60_000;
+export const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 const MOSCOW_OFFSET_MS = 3 * 60 * MINUTE_MS;
 const WORK_START_MINUTE = 8 * 60;

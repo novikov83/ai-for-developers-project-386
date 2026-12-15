@@ -8,6 +8,8 @@ export type MeetingType = {
   duration: number;
 };
 
+export type MeetingTypeFields = Omit<MeetingType, "id">;
+
 export type Meeting = {
   id: string;
   typeId: string;
@@ -88,14 +90,38 @@ export function listMeetingTypes(store: Store): MeetingType[] {
   return [...store.meetingTypes].sort((a, b) => a.duration - b.duration);
 }
 
-export function createMeetingTypeId(): string {
-  return randomUUID();
-}
-
 export function findMeetingType(store: Store, id: string): MeetingType {
   const meetingType = store.meetingTypes.find((type) => type.id === id);
   if (!meetingType) {
     throw notFoundError("Тип встречи не найден");
   }
   return meetingType;
+}
+
+export function createMeetingType(store: Store, fields: MeetingTypeFields): MeetingType {
+  const meetingType = { id: randomUUID(), ...fields };
+  store.meetingTypes.push(meetingType);
+  return meetingType;
+}
+
+export function updateMeetingType(
+  store: Store,
+  id: string,
+  patch: Partial<MeetingTypeFields>,
+  now: number,
+): MeetingType {
+  const meetingType = findMeetingType(store, id);
+  assertNoUpcomingMeetings(store, meetingType.id, now);
+  return Object.assign(meetingType, patch);
+}
+
+export function deleteMeetingType(store: Store, id: string, now: number): void {
+  const meetingType = findMeetingType(store, id);
+  assertNoUpcomingMeetings(store, meetingType.id, now);
+  store.meetingTypes.splice(store.meetingTypes.indexOf(meetingType), 1);
+}
+
+export function setOwnerDisplayName(store: Store, displayName: string): string {
+  store.ownerDisplayName = displayName;
+  return store.ownerDisplayName;
 }

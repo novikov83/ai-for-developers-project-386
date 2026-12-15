@@ -1,10 +1,10 @@
 import type { FastifyPluginAsync } from "fastify";
 import { validationError } from "../errors.js";
 import { parseUtcInstant } from "../instant.js";
-import { assertBookableStart, listSlots } from "../slots.js";
+import { readBody, readRequiredText } from "../input.js";
+import { assertBookableStart, listSlots, MINUTE_MS } from "../slots.js";
 import { findMeetingType, listMeetingTypes, reserveSlot, type Store } from "../store.js";
 
-const MINUTE_MS = 60_000;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function readQueryText(value: unknown, field: string): string {
@@ -16,20 +16,6 @@ function readQueryText(value: unknown, field: string): string {
 
 function readQueryInstant(value: unknown, field: string): number {
   return parseUtcInstant(readQueryText(value, field), field);
-}
-
-function readBody(body: unknown): Record<string, unknown> {
-  if (typeof body !== "object" || body === null || Array.isArray(body)) {
-    throw validationError("Тело запроса должно быть объектом");
-  }
-  return body as Record<string, unknown>;
-}
-
-function readRequiredText(value: unknown, field: string): string {
-  if (typeof value !== "string" || value.trim() === "") {
-    throw validationError(`Поле «${field}» обязательно`);
-  }
-  return value.trim();
 }
 
 function readEmail(value: unknown): string {
