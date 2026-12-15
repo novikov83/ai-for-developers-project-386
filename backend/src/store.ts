@@ -71,7 +71,7 @@ export function reserveSlot(store: Store, meeting: Omit<Meeting, "id">): Meeting
 
 export function listUpcomingMeetings(store: Store, now: number) {
   return store.meetings
-    .filter((meeting) => meeting.end > now)
+    .filter((meeting) => isUpcoming(meeting, now))
     .sort((a, b) => a.start - b.start)
     .map((meeting) => ({
       id: meeting.id,
