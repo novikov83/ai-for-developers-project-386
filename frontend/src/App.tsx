@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
-import { GuestTypeScreen } from "./GuestTypeScreen";
+import { GuestScheduleScreen } from "./GuestScheduleScreen";
 import { MeetingTypeList, useMeetingTypes } from "./MeetingTypes";
 import { OwnerPage } from "./OwnerPage";
 
@@ -68,7 +68,7 @@ function GuestPage() {
   if (selectedType) {
     return (
       <Container size="xl" py="xl">
-        <GuestTypeScreen key={selectedType.id} type={selectedType} />
+        <GuestScheduleScreen key={selectedType.id} type={selectedType} />
       </Container>
     );
   }

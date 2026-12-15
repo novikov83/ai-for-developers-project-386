@@ -47,11 +47,11 @@ function useOwnerName() {
   return { state, retry };
 }
 
-type GuestTypeScreenProps = {
+type GuestScheduleScreenProps = {
   type: MeetingType;
 };
 
-export function GuestTypeScreen({ type }: GuestTypeScreenProps) {
+export function GuestScheduleScreen({ type }: GuestScheduleScreenProps) {
   const owner = useOwnerName();
   const [timeZone, setTimeZone] = useState(BROWSER_TIME_ZONE);
   const [selectedDate, setSelectedDate] = useState<DateKey | null>(null);
