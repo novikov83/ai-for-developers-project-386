@@ -1,0 +1,254 @@
+import { useEffect, useState, type FormEvent } from "react";
+import {
+  Alert,
+  Button,
+  Card,
+  Container,
+  Group,
+  Loader,
+  NumberInput,
+  Stack,
+  Text,
+  TextInput,
+  Textarea,
+  Title,
+} from "@mantine/core";
+import { apiRequest, errorMessage } from "./api";
+import type { MeetingType } from "./MeetingTypes";
+
+type Settings = { displayName: string };
+
+type MeetingTypeForm = {
+  name: string;
+  description: string;
+  duration: number | string;
+};
+
+const emptyForm: MeetingTypeForm = { name: "", description: "", duration: 30 };
+
+export function OwnerPage() {
+  return (
+    <Container size="md" py="xl">
+      <Stack gap="xl">
+        <Title order={1}>Владелец календаря</Title>
+        <DisplayNameSection />
+        <MeetingTypesSection />
+      </Stack>
+    </Container>
+  );
+}
+
+function DisplayNameSection() {
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    apiRequest<Settings>("GET", "/owner/settings")
+      .then((settings) => setDisplayName(settings.displayName))
+      .catch((caught: unknown) => setError(errorMessage(caught)));
+  }, []);
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    if (displayName === null) {
+      return;
+    }
+
+    setSaved(false);
+    try {
+      const settings = await apiRequest<Settings>("PUT", "/owner/settings", { displayName });
+      setDisplayName(settings.displayName);
+      setError(null);
+      setSaved(true);
+    } catch (caught) {
+      setError(errorMessage(caught));
+    }
+  };
+
+  return (
+    <Card withBorder>
+      <Stack gap="sm">
+        <Title order={2}>Отображаемое имя</Title>
+        {error && (
+          <Alert color="red" title="Ошибка">
+            {error}
+          </Alert>
+        )}
+        {displayName === null && !error && <Loader size="sm" />}
+        {displayName !== null && (
+          <form onSubmit={save}>
+            <Stack gap="sm">
+              <TextInput
+                label="Имя, которое видит гость"
+                value={displayName}
+                onChange={(event) => {
+                  setSaved(false);
+                  setDisplayName(event.currentTarget.value);
+                }}
+              />
+              {saved && (
+                <Text size="sm" c="teal">
+                  Имя сохранено
+                </Text>
+              )}
+              <Group>
+                <Button type="submit">Сохранить</Button>
+              </Group>
+            </Stack>
+          </form>
+        )}
+      </Stack>
+    </Card>
+  );
+}
+
+function MeetingTypesSection() {
+  const [types, setTypes] = useState<MeetingType[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<MeetingType | null>(null);
+  const [form, setForm] = useState<MeetingTypeForm>(emptyForm);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const reload = () => setReloadKey((key) => key + 1);
+
+  useEffect(() => {
+    apiRequest<MeetingType[]>("GET", "/owner/meeting-types")
+      .then((list) => {
+        setTypes(list);
+        setLoadError(null);
+      })
+      .catch((caught: unknown) => setLoadError(errorMessage(caught)));
+  }, [reloadKey]);
+
+  const startEdit = (type: MeetingType) => {
+    setEditing(type);
+    setForm({ name: type.name, description: type.description, duration: type.duration });
+    setFormError(null);
+  };
+
+  const cancelEdit = () => {
+    setEditing(null);
+    setForm(emptyForm);
+    setFormError(null);
+  };
+
+  const remove = async (type: MeetingType) => {
+    setActionError(null);
+    try {
+      await apiRequest("DELETE", `/owner/meeting-types/${type.id}`);
+      if (editing?.id === type.id) {
+        cancelEdit();
+      }
+      reload();
+    } catch (caught) {
+      setActionError(errorMessage(caught));
+    }
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const payload = {
+      name: form.name,
+      description: form.description,
+      duration: Number(form.duration),
+    };
+
+    try {
+      if (editing) {
+        await apiRequest("PATCH", `/owner/meeting-types/${editing.id}`, payload);
+      } else {
+        await apiRequest("POST", "/owner/meeting-types", payload);
+      }
+      cancelEdit();
+      reload();
+    } catch (caught) {
+      setFormError(errorMessage(caught));
+    }
+  };
+
+  return (
+    <Stack gap="md">
+      <Title order={2}>Типы встреч</Title>
+      {loadError && (
+        <Alert color="red" title="Не удалось загрузить типы встреч">
+          <Stack gap="sm">
+            {loadError}
+            <Group>
+              <Button variant="light" color="red" onClick={reload}>
+                Повторить
+              </Button>
+            </Group>
+          </Stack>
+        </Alert>
+      )}
+      {actionError && (
+        <Alert color="red" title="Не удалось выполнить действие">
+          {actionError}
+        </Alert>
+      )}
+      {types === null && !loadError && <Loader size="sm" />}
+      {types?.map((type) => (
+        <Card key={type.id} withBorder>
+          <Stack gap="xs">
+            <Text fw={600}>{type.name}</Text>
+            <Text size="sm" c="dimmed">
+              {type.description}
+            </Text>
+            <Text size="sm">{type.duration} мин</Text>
+            <Group>
+              <Button variant="light" onClick={() => startEdit(type)}>
+                Изменить
+              </Button>
+              <Button variant="light" color="red" onClick={() => remove(type)}>
+                Удалить
+              </Button>
+            </Group>
+          </Stack>
+        </Card>
+      ))}
+      <Card withBorder>
+        <form onSubmit={submit}>
+          <Stack gap="sm">
+            <Title order={3}>{editing ? "Редактирование типа" : "Новый тип встречи"}</Title>
+            {formError && (
+              <Alert color="red" title="Не удалось сохранить тип">
+                {formError}
+              </Alert>
+            )}
+            <TextInput
+              label="Название"
+              required
+              value={form.name}
+              onChange={(event) => setForm({ ...form, name: event.currentTarget.value })}
+            />
+            <Textarea
+              label="Описание"
+              required
+              value={form.description}
+              onChange={(event) => setForm({ ...form, description: event.currentTarget.value })}
+            />
+            <NumberInput
+              label="Длительность, минут"
+              description="Целое число от 15 до 480"
+              min={15}
+              max={480}
+              allowDecimal={false}
+              value={form.duration}
+              onChange={(value) => setForm({ ...form, duration: value })}
+            />
+            <Group>
+              <Button type="submit">{editing ? "Сохранить" : "Добавить"}</Button>
+              {editing && (
+                <Button variant="default" onClick={cancelEdit}>
+                  Отмена
+                </Button>
+              )}
+            </Group>
+          </Stack>
+        </form>
+      </Card>
+    </Stack>
+  );
+}

@@ -20,7 +20,7 @@ export function useMeetingTypes() {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch("/api/meeting-types", { signal: controller.signal })
+    fetch("/api/guest/meeting-types", { signal: controller.signal })
       .then((response) => {
         if (!response.ok) {
           throw new Error(`HTTP ${response.status}`);

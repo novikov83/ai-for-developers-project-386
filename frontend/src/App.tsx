@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { MeetingTypeList, useMeetingTypes } from "./MeetingTypes";
+import { OwnerPage } from "./OwnerPage";
 
 type BackendStatus = "checking" | "ok" | "error";
 
@@ -9,6 +10,14 @@ function readTypeFromUrl() {
 }
 
 export function App() {
+  if (window.location.pathname === "/owner") {
+    return <OwnerPage />;
+  }
+
+  return <GuestPage />;
+}
+
+function GuestPage() {
   const [status, setStatus] = useState<BackendStatus>("checking");
   const [selectedId, setSelectedId] = useState(readTypeFromUrl);
   const meetingTypes = useMeetingTypes();
