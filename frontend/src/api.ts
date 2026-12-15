@@ -1,4 +1,13 @@
-export class ApiRequestError extends Error {}
+export class ApiRequestError extends Error {
+  status: number | undefined;
+  code: string | undefined;
+
+  constructor(message: string, status?: number, code?: string) {
+    super(message);
+    this.status = status;
+    this.code = code;
+  }
+}
 
 export async function apiRequest<T>(method: string, path: string, body?: unknown): Promise<T> {
   let response: Response;
@@ -13,8 +22,15 @@ export async function apiRequest<T>(method: string, path: string, body?: unknown
   }
 
   if (!response.ok) {
-    const error = (await response.json().catch(() => null)) as { message?: string } | null;
-    throw new ApiRequestError(error?.message ?? `Ошибка ${response.status}`);
+    const error = (await response.json().catch(() => null)) as {
+      message?: string;
+      code?: string;
+    } | null;
+    throw new ApiRequestError(
+      error?.message ?? `Ошибка ${response.status}`,
+      response.status,
+      error?.code,
+    );
   }
 
   if (response.status === 204) {

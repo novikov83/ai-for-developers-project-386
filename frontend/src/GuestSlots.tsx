@@ -15,23 +15,44 @@ type GuestSlotsProps = {
   typeId: string;
   date: DateKey | null;
   timeZone: string;
+  selectedStart: string | null;
+  reloadKey: number;
+  onSelect: (slot: Slot) => void;
 };
 
-export function GuestSlots({ typeId, date, timeZone }: GuestSlotsProps) {
+export function GuestSlots({
+  typeId,
+  date,
+  timeZone,
+  selectedStart,
+  reloadKey,
+  onSelect,
+}: GuestSlotsProps) {
   if (date === null) {
     return <Text c="dimmed">Выберите дату в календаре</Text>;
   }
 
-  return <DaySlots key={`${date}|${timeZone}`} typeId={typeId} date={date} timeZone={timeZone} />;
+  return (
+    <DaySlots
+      key={`${date}|${timeZone}|${reloadKey}`}
+      typeId={typeId}
+      date={date}
+      timeZone={timeZone}
+      selectedStart={selectedStart}
+      onSelect={onSelect}
+    />
+  );
 }
 
 type DaySlotsProps = {
   typeId: string;
   date: DateKey;
   timeZone: string;
+  selectedStart: string | null;
+  onSelect: (slot: Slot) => void;
 };
 
-function DaySlots({ typeId, date, timeZone }: DaySlotsProps) {
+function DaySlots({ typeId, date, timeZone, selectedStart, onSelect }: DaySlotsProps) {
   const [state, setState] = useState<SlotsState>({ status: "loading" });
   const [retryCount, setRetryCount] = useState(0);
 
@@ -82,23 +103,31 @@ function DaySlots({ typeId, date, timeZone }: DaySlotsProps) {
         <Text c="dimmed">На этот день слотов нет</Text>
       )}
       {state.status === "ok" &&
-        state.slots.map((slot) => (
-          <Group key={slot.start} justify="space-between" wrap="nowrap">
-            <Text>
-              {formatTime(Date.parse(slot.start), timeZone)} –{" "}
-              {formatTime(Date.parse(slot.end), timeZone)}
-            </Text>
-            {slot.available ? (
-              <Badge color="green" variant="light">
-                свободно
-              </Badge>
-            ) : (
-              <Badge color="gray" variant="light">
-                занято
-              </Badge>
-            )}
-          </Group>
-        ))}
+        state.slots.map((slot) => {
+          const selected = slot.start === selectedStart;
+          return (
+            <Group key={slot.start} justify="space-between" wrap="nowrap">
+              <Button
+                variant={selected ? "filled" : "default"}
+                disabled={!slot.available}
+                aria-pressed={selected}
+                onClick={() => onSelect(slot)}
+              >
+                {formatTime(Date.parse(slot.start), timeZone)} –{" "}
+                {formatTime(Date.parse(slot.end), timeZone)}
+              </Button>
+              {slot.available ? (
+                <Badge color="green" variant="light">
+                  свободно
+                </Badge>
+              ) : (
+                <Badge color="gray" variant="light">
+                  занято
+                </Badge>
+              )}
+            </Group>
+          );
+        })}
     </Stack>
   );
 }

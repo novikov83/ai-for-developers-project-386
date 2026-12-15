@@ -97,6 +97,17 @@ export function formatTime(utcMs: number, timeZone: string): string {
   }).format(utcMs);
 }
 
+export function formatDateTime(utcMs: number, timeZone: string): string {
+  return new Intl.DateTimeFormat("ru-RU", {
+    timeZone,
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(utcMs);
+}
+
 export function formatDayTitle(key: DateKey): string {
   const { year, month, day } = parseDateKey(key);
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString("ru-RU", {
