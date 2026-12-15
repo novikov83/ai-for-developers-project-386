@@ -69,6 +69,21 @@ export function reserveSlot(store: Store, meeting: Omit<Meeting, "id">): Meeting
   return reserved;
 }
 
+export function listUpcomingMeetings(store: Store, now: number) {
+  return store.meetings
+    .filter((meeting) => meeting.end > now)
+    .sort((a, b) => a.start - b.start)
+    .map((meeting) => ({
+      id: meeting.id,
+      start: new Date(meeting.start).toISOString(),
+      end: new Date(meeting.end).toISOString(),
+      typeId: meeting.typeId,
+      typeName: findMeetingType(store, meeting.typeId).name,
+      guestName: meeting.guestName,
+      guestEmail: meeting.guestEmail,
+    }));
+}
+
 export function listMeetingTypes(store: Store): MeetingType[] {
   return [...store.meetingTypes].sort((a, b) => a.duration - b.duration);
 }

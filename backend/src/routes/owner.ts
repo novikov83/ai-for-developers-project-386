@@ -5,6 +5,7 @@ import {
   createMeetingTypeId,
   findMeetingType,
   listMeetingTypes,
+  listUpcomingMeetings,
   type MeetingType,
   type Store,
 } from "../store.js";
@@ -78,6 +79,8 @@ export const ownerRoutes: FastifyPluginAsync<{ store: Store }> = async (app, { s
     store.meetingTypes.push(meetingType);
     return reply.code(201).send(meetingType);
   });
+
+  app.get("/owner/meetings", async () => listUpcomingMeetings(store, Date.now()));
 
   app.get("/owner/settings", async () => ({ displayName: store.ownerDisplayName }));
 
