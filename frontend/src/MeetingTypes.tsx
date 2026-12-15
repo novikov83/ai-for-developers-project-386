@@ -19,7 +19,7 @@ type MeetingTypesProps = {
 
 export function MeetingTypes({ onSelect }: MeetingTypesProps) {
   const [state, setState] = useState<LoadState>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const [retryCount, setRetryCount] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -39,7 +39,7 @@ export function MeetingTypes({ onSelect }: MeetingTypesProps) {
       });
 
     return () => controller.abort();
-  }, [attempt]);
+  }, [retryCount]);
 
   if (state.status === "loading") {
     return <Loader size="sm" />;
@@ -54,7 +54,7 @@ export function MeetingTypes({ onSelect }: MeetingTypesProps) {
             color="red"
             onClick={() => {
               setState({ status: "loading" });
-              setAttempt((value) => value + 1);
+              setRetryCount((value) => value + 1);
             }}
           >
             Повторить
