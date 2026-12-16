@@ -39,6 +39,10 @@ run = "pnpm --dir backend build"
 description = "Запуск собранного бэкенда"
 run = "pnpm --dir backend start"
 
+[tasks."docker:build"]
+description = "Сборка Docker-образа с бэкендом и фронтендом"
+run = "docker build -t ai-for-developers-project-386 ."
+
 [tasks."frontend:deps"]
 description = "Установка зависимостей фронтенда"
 run = "pnpm --dir frontend install --frozen-lockfile"

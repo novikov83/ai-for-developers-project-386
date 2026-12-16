@@ -95,11 +95,29 @@ Show me the plan before you change anything.
 Приложение собирается в Docker-образ и запускается в контейнере.
 Сборка ведется в GitHub.
 
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
-
 ```bash
 git clone https://github.com/novikov83/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+```
+
+Окружение ставит mise. Зависимости и git-хуки:
+
+```bash
+mise run install
+```
+
+Сборка Docker-образа, в котором бэкенд и фронтенд работают в одном процессе:
+
+```bash
+mise run docker:build
+docker run --rm -p 3000:3000 ai-for-developers-project-386
+```
+
+Приложение откроется на <http://localhost:3000>, страница владельца на
+<http://localhost:3000/owner>. Порт задаёт переменная `PORT`, по умолчанию 3000:
+
+```bash
+docker run --rm -e PORT=8080 -p 8080:8080 ai-for-developers-project-386
 ```
 
 ## Использование

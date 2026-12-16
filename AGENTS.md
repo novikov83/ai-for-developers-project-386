@@ -63,6 +63,7 @@
 - pre-commit (`hk.pkl`): oxfmt, oxlint, typos, rumdl, jactionlint, betterleaks.
   Шаги работают с `fix` и `stage`: правки форматирования сами попадают в индекс.
 - commit-msg: Conventional Commits по `commitlint.config.cjs`.
+- коммит ссылается на тикет
 - pre-push: `mise run check`.
 
 ## Нюансы кода
