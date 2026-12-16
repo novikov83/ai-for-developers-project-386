@@ -90,6 +90,15 @@ Show me the plan before you change anything.
 каждый push, прогон зелёный. Версии инструментов зафиксированы в проекте.
 Коммиты идут по Conventional Commits.
 
+## Публичная ссылка
+
+Сервис запущен на Render: <https://ai-for-developers-project-386-13he.onrender.com>
+
+Страница владельца: <https://ai-for-developers-project-386-13he.onrender.com/owner>
+
+Сборка идёт из ветки `main` при каждом push. На бесплатном плане сервис
+засыпает без трафика, и первый запрос после паузы занимает дольше обычного.
+
 ## Установка
 
 Приложение собирается в Docker-образ и запускается в контейнере.
@@ -119,6 +128,38 @@ docker run --rm -p 3000:3000 ai-for-developers-project-386
 ```bash
 docker run --rm -e PORT=8080 -p 8080:8080 ai-for-developers-project-386
 ```
+
+## Render MCP
+
+Render MCP даёт агенту доступ к сервисам Render: деплоям, логам и настройкам.
+Адрес сервера: `https://mcp.render.com/mcp`. Подключение для OpenCode:
+
+1. Создайте API-ключ в настройках аккаунта Render:
+   <https://dashboard.render.com/u/settings?add-api-key>
+   Ключ получает доступ только к тем workspace и правам, которые вы выбрали.
+
+2. Передайте ключ через переменную окружения. В репозиторий его не записывайте:
+
+   ```bash
+   export RENDER_API_KEY="<ваш ключ>"
+   ```
+
+   Чтобы не задавать её в каждом терминале, добавьте строку в `~/.zshrc`.
+
+3. Конфигурация уже лежит в `opencode.json`, в разделе `mcp.servers.render`.
+   Она берёт ключ из `RENDER_API_KEY` и передаёт его в заголовке `Authorization`.
+
+4. Запустите OpenCode в каталоге проекта и проверьте подключение:
+
+   ```bash
+   opencode mcp list
+   ```
+
+   В списке должен быть `render` со статусом `connected`.
+
+5. В первом запросе агенту укажите workspace:
+
+   > Set my Render workspace to My Workspace
 
 ## Использование
 
