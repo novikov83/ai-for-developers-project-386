@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.2.0](https://github.com/novikov83/ai-for-developers-project-386/compare/v1.1.0...v1.2.0) (2026-12-16)
+
+
+### Features
+
+* Docker-образ с бэкендом и фронтендом ([c27c7c6](https://github.com/novikov83/ai-for-developers-project-386/commit/c27c7c60873ab9ed88ea8bace86b58c75f703c6f))
+* добавить Docker-образ с бэкендом и фронтендом ([8d674ed](https://github.com/novikov83/ai-for-developers-project-386/commit/8d674ed4b11c4f2e06d0910d35dfd00251be2de5))
+* добавить Docker-образ с бэкендом и фронтендом ([95a1c4d](https://github.com/novikov83/ai-for-developers-project-386/commit/95a1c4d8b308dd1dc2c12c1d9ad8061c73eef608)), refs [#18](https://github.com/novikov83/ai-for-developers-project-386/issues/18)
+
 ## [1.1.0](https://github.com/novikov83/ai-for-developers-project-386/compare/v1.0.0...v1.1.0) (2026-12-16)
 
 
