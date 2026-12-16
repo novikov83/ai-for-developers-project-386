@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0](https://github.com/novikov83/ai-for-developers-project-386/compare/v1.0.0...v1.1.0) (2026-12-16)
+
+
+### Features
+
+* календарь звонков (v1) ([d6374d9](https://github.com/novikov83/ai-for-developers-project-386/commit/d6374d94ae4383506acebe643d7552e8d1f70461))
+
+
+### Bug Fixes
+
+* исключить CHANGELOG.md из проверок форматирования и markdown ([a4a206a](https://github.com/novikov83/ai-for-developers-project-386/commit/a4a206afc43498ce4743656a401179abb07e8298))
+* исключить CHANGELOG.md из проверок форматирования и markdown ([c0a11ea](https://github.com/novikov83/ai-for-developers-project-386/commit/c0a11eac07b989aff218c49e4b8578f6cb65ea9e))
+
 ## 1.0.0 (2026-12-16)
 
 
