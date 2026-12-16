@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Container, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { GuestScheduleScreen } from "./GuestScheduleScreen";
 import { MeetingTypeList, useMeetingTypes } from "./MeetingTypes";
+import { OwnerPage } from "./OwnerPage";
 
 type BackendStatus = "checking" | "ok" | "error";
 
@@ -9,6 +11,14 @@ function readTypeFromUrl() {
 }
 
 export function App() {
+  if (window.location.pathname === "/owner") {
+    return <OwnerPage />;
+  }
+
+  return <GuestPage />;
+}
+
+function GuestPage() {
   const [status, setStatus] = useState<BackendStatus>("checking");
   const [selectedId, setSelectedId] = useState(readTypeFromUrl);
   const meetingTypes = useMeetingTypes();
@@ -41,14 +51,24 @@ export function App() {
     setSelectedId(id);
   };
 
-  const isComingSoon =
-    meetingTypes.state.status === "ok" &&
-    meetingTypes.state.types.some((type) => type.id === selectedId);
+  const selectedType =
+    meetingTypes.state.status === "ok" && selectedId !== null
+      ? meetingTypes.state.types.find((type) => type.id === selectedId)
+      : undefined;
 
-  if (isComingSoon) {
+  const isUnknownType =
+    meetingTypes.state.status === "ok" && selectedId !== null && selectedType === undefined;
+
+  useEffect(() => {
+    if (isUnknownType) {
+      window.history.replaceState(null, "", "/");
+    }
+  }, [isUnknownType]);
+
+  if (selectedType) {
     return (
-      <Container size="sm" py="xl">
-        <Title order={1}>Скоро</Title>
+      <Container size="xl" py="xl">
+        <GuestScheduleScreen key={selectedType.id} type={selectedType} />
       </Container>
     );
   }
@@ -57,7 +77,7 @@ export function App() {
     <Container size="sm" py="xl">
       <Stack gap="md">
         <Title order={1}>Календарь звонков</Title>
-        <Text c="dimmed">Сервис бронирования встреч</Text>
+        <Text c="dimmed">Сервис записи на встречи</Text>
         <Group gap="xs">
           <Text>Бэкенд:</Text>
           {status === "checking" && <Loader size="sm" />}

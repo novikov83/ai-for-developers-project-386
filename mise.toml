@@ -58,6 +58,16 @@ description = "Проверка типов фронтенда"
 depends = ["frontend:deps"]
 run = "pnpm --dir frontend typecheck"
 
+[tasks."frontend:e2e:install"]
+description = "Установка Chromium для E2E-тестов фронтенда"
+depends = ["frontend:deps"]
+run = "pnpm --dir frontend exec playwright install --with-deps chromium"
+
+[tasks."frontend:e2e"]
+description = "E2E-тест основного сценария бронирования"
+depends = ["deps", "frontend:e2e:install"]
+run = "pnpm --dir frontend exec playwright test"
+
 [daemons.backend]
 init = "pnpm --dir backend install --frozen-lockfile"
 run = "exec pnpm --dir backend dev"
@@ -132,6 +142,7 @@ depends = [
   "typecheck",
   "frontend:typecheck",
   "frontend:build",
+  "frontend:e2e",
   "test",
   "spell",
   "markdown",
